@@ -1,0 +1,30 @@
+[project]
+name = "unitree-b1"
+version = "0.1.0"
+description = "DimOS for the Unitree B1: relay, emulator, MuJoCo simulation, blueprints and the Desktop app"
+requires-python = ">=3.10"
+dependencies = []
+
+# DimOS discovers these (dimos.robot.external_blueprints); Desktop's Launcher lists them as unitree_b1.<name>.
+[project.entry-points."dimos.blueprints"]
+sim-basic = "unitree_b1.blueprints:sim_basic"
+sim = "unitree_b1.blueprints:sim"
+sim-agentic = "unitree_b1.blueprints:sim_agentic"
+real-basic = "unitree_b1.blueprints:real_basic"
+real = "unitree_b1.blueprints:real"
+real-agentic = "unitree_b1.blueprints:real_agentic"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/unitree_b1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"

@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+/dist/
+/build/
+.claude/
+recordings/
+# dim-app is fetched by tools/fetch_dim_app.sh (not licensed for redistribution)
+/frontend/vendor/dim-app/

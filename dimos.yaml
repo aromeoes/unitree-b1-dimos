@@ -1,0 +1,58 @@
+# The Unitree B1 app's contract with DimOS Desktop: https://github.com/jeff-hykin/dimos-desktop-mirror/blob/main/docs/apps.md
+# A static app: Desktop serves frontend/ as it is. The blueprints it launches (unitree-b1.*) come from this repo's
+# Python package, installed into Desktop's DimOS (see README.md).
+title: Unitree B1
+spec-version: v1.6
+uses:
+    "@dimos-gateway":
+        # the message codec the page decodes and encodes topics with
+        - GET /msgs.js
+        # what runs and its launch progress; stopping it
+        - GET /active
+        - POST /active/stop
+    "@launcher":
+        # unitree-b1.sim / sim-agentic / real-basic / real / real-agentic, with the run's zenoh domain
+        - POST launch
+    "@desktop-gateway":
+        # dim-app's zenoh.js: where the zenoh-gateway is
+        - GET /management/gateways/zenoh
+        - POST /ui/notifications
+    "@zenoh-gateway": ">=0.5 <0.6"
+# What the page may do on zenoh. Each run lives in its own zenoh domain: dimos-domains/b1-sim/ for the simulation,
+# dimos-domains/b1-real/ for the robot. The page reads and writes only there, and writes only the command topics below.
+zenoh:
+    default_permission: deny
+    read:
+        - id: b1-streams
+          messages: [declare_subscriber, put]
+          key_exprs:
+              - "dimos-domains/b1-sim/**"
+              - "dimos-domains/b1-real/**"
+          permission: allow
+    write:
+        - id: drive
+          messages: [put]
+          key_exprs:
+              - "dimos-domains/b1-sim/tele_cmd_vel/geometry_msgs.Twist"
+              - "dimos-domains/b1-real/tele_cmd_vel/geometry_msgs.Twist"
+          permission: allow
+        - id: b1-commands
+          messages: [put]
+          key_exprs:
+              - "dimos-domains/b1-sim/b1_command/std_msgs.String"
+              - "dimos-domains/b1-real/b1_command/std_msgs.String"
+              - "dimos-domains/b1-sim/b1_say/std_msgs.String"
+              - "dimos-domains/b1-real/b1_say/std_msgs.String"
+              - "dimos-domains/b1-sim/goal_request/geometry_msgs.PoseStamped"
+              - "dimos-domains/b1-real/goal_request/geometry_msgs.PoseStamped"
+              - "dimos-domains/b1-sim/stop_movement/std_msgs.Bool"
+              - "dimos-domains/b1-real/stop_movement/std_msgs.Bool"
+          permission: allow
+        - id: sim-only
+          messages: [put]
+          key_exprs:
+              - "dimos-domains/b1-sim/sim_command/std_msgs.String"
+          permission: allow
+provides:
+    when: you need to drive, watch or diagnose a Unitree B1 quadruped (real or simulated) with DimOS
+    endpoints: []
